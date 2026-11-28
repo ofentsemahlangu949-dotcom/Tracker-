@@ -1,0 +1,46 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LiveTrack | Location Tracker</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>📍 LiveTrack</h1>
+    <p>Location Sharing Dashboard</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>My Location</h2>
+      <p id="status">Location sharing is OFF</p>
+
+      <button id="startBtn">Start Sharing</button>
+      <button id="stopBtn">Stop Sharing</button>
+
+      <div class="details">
+        <p>Latitude: <span id="latitude">--</span></p>
+        <p>Longitude: <span id="longitude">--</span></p>
+        <p>Last update: <span id="updated">--</span></p>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Map</h2>
+      <div id="map">
+        Your map will appear here.
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>LiveTrack © 2026</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
