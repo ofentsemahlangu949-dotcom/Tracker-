@@ -4,9 +4,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
   <title>LiveTrack | Location Tracker</title>
+
   <link rel="stylesheet" href="style.css">
+
+  <!-- Leaflet Map CSS -->
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+  />
 </head>
+
 <body>
 
   <header>
@@ -15,8 +24,10 @@
   </header>
 
   <main>
+
     <section class="card">
       <h2>My Location</h2>
+
       <p id="status">Location sharing is OFF</p>
 
       <button id="startBtn">Start Sharing</button>
@@ -30,17 +41,27 @@
     </section>
 
     <section class="card">
-      <h2>Map</h2>
-      <div id="map">
-        Your map will appear here.
-      </div>
+      <h2>Live Interactive Map</h2>
+
+      <div id="map"></div>
+
+      <p class="map-info">
+        Your GPS location will appear here when sharing starts.
+      </p>
     </section>
+
   </main>
 
   <footer>
     <p>LiveTrack © 2026</p>
+    <p>Location sharing is controlled by you.</p>
   </footer>
 
+  <!-- Leaflet Map JavaScript -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Main JavaScript -->
   <script src="script.js"></script>
+
 </body>
 </html>
