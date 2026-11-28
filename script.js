@@ -1,106 +1,117 @@
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
+
+const startBtn = document.getElementById("startBtn");
+const stopBtn = document.getElementById("stopBtn");
+
+const statusText = document.getElementById("status");
+const latitudeText = document.getElementById("latitude");
+const longitudeText = document.getElementById("longitude");
+const updatedText = document.getElementById("updated");
+
+let watchId = null;
+let map = null;
+let marker = null;
+let accuracyCircle = null;
+
+// Initialize interactive map
+function initializeMap(lat, lon, accuracy) {
+
+  if (!map) {
+    map = L.map("map").setView([lat, lon], 16);
+
+    L.tileLayer(
+      "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+      {
+        attribution: "&copy; OpenStreetMap contributors"
+      }
+    ).addTo(map);
+
+    marker = L.marker([lat, lon])
+      .addTo(map)
+      .bindPopup("Your current location");
+
+    accuracyCircle = L.circle([lat, lon], {
+      radius: accuracy,
+      color: "#38bdf8",
+      fillOpacity: 0.15
+    }).addTo(map);
+
+  } else {
+    marker.setLatLng([lat, lon]);
+
+    accuracyCircle.setLatLng([lat, lon]);
+    accuracyCircle.setRadius(accuracy);
+
+    map.panTo([lat, lon]);
+  }
+
+  setTimeout(() => map.invalidateSize(), 100);
 }
 
-body {
-  font-family: Arial, sans-serif;
-  background: #080d18;
-  color: white;
-  min-height: 100vh;
-}
+// Start GPS
+startBtn.addEventListener("click", () => {
 
-header {
-  background: #111b2e;
-  padding: 25px 15px;
-  text-align: center;
-  border-bottom: 1px solid #263653;
-}
+  if (!navigator.geolocation) {
+    statusText.textContent = "GPS is not supported.";
+    return;
+  }
 
-header h1 {
-  color: #38bdf8;
-  font-size: 28px;
-  margin-bottom: 8px;
-}
+  if (!window.isSecureContext) {
+    statusText.textContent = "Please use HTTPS.";
+    return;
+  }
 
-header p {
-  color: #94a3b8;
-}
+  if (watchId !== null) return;
 
-main {
-  max-width: 800px;
-  margin: 30px auto;
-  padding: 15px;
-}
+  statusText.textContent = "Requesting GPS permission...";
 
-.card {
-  background: #111b2e;
-  border: 1px solid #263653;
-  border-radius: 15px;
-  padding: 22px;
-  margin-bottom: 20px;
-}
+  watchId = navigator.geolocation.watchPosition(
 
-.card h2 {
-  color: #38bdf8;
-  margin-bottom: 18px;
-}
+    (position) => {
 
-#status {
-  color: #f87171;
-  margin-bottom: 20px;
-}
+      const lat = position.coords.latitude;
+      const lon = position.coords.longitude;
+      const accuracy = position.coords.accuracy;
 
-button {
-  padding: 13px 18px;
-  border: none;
-  border-radius: 8px;
-  margin: 5px 3px;
-  cursor: pointer;
-  font-size: 15px;
-  font-weight: bold;
-}
+      latitudeText.textContent = lat.toFixed(6);
+      longitudeText.textContent = lon.toFixed(6);
 
-#startBtn {
-  background: #0ea5e9;
-  color: white;
-}
+      updatedText.textContent =
+        new Date().toLocaleTimeString();
 
-#stopBtn {
-  background: #dc2626;
-  color: white;
-}
+      statusText.textContent = "GPS is active";
 
-.details {
-  margin-top: 25px;
-  line-height: 2.2;
-  color: #cbd5e1;
-  overflow-wrap: anywhere;
-}
+      initializeMap(lat, lon, accuracy);
 
-.details span {
-  color: #38bdf8;
-}
+    },
 
-#map {
-  height: 350px;
-  width: 100%;
-  background: #1e293b;
-  border-radius: 12px;
-  overflow: hidden;
-  z-index: 1;
-}
+    (error) => {
 
-.map-info {
-  margin-top: 15px;
-  color: #94a3b8;
-  font-size: 13px;
-}
+      statusText.textContent =
+        "GPS error: " + error.message;
 
-footer {
-  text-align: center;
-  padding: 20px;
-  color: #64748b;
-}
+      navigator.geolocation.clearWatch(watchId);
+      watchId = null;
+
+    },
+
+    {
+      enableHighAccuracy: true,
+      maximumAge: 5000,
+      timeout: 15000
+    }
+  );
+
+});
+
+// Stop GPS
+stopBtn.addEventListener("click", () => {
+
+  if (watchId !== null) {
+    navigator.geolocation.clearWatch(watchId);
+    watchId = null;
+  }
+
+  statusText.textContent = "GPS sharing is OFF";
+
+});
